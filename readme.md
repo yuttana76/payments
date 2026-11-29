@@ -292,14 +292,16 @@ Modify some code.
 
 Test 
 % W=$(curl -s localhost:8081/v1/wallets -d '{"owner_id":"a11ce000-0000-4000-8000-000000000000","currency":"USD"}' | jq -r .id)
-% curl -s localhost:8081/v1/wallets/$W | jq
 
-> docker compose exec -T postgres psql -U payments -d wallet -c 'SELECT name,currency, balance FROM account_balances '
+% W='a11ce000-0000-4000-8000-000000000000'
+% curl -s localhost:8081/v1/wallets/$W | jq
+% curl -s localhost:8081/v1/wallets/b707ba12-adab-4b35-bef5-fae92b9875cb | jq
+
+> docker compose exec -T postgres psql -U payments -d wallet -c 'SELECT * FROM accounts where id '
 
 Create test file
 >make test
 >make test TESTFLAGS="-v -run TestDeposit"
-
 git status --short
 git diff -U2 internal/wallet/http.go
 git add .
