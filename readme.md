@@ -5,6 +5,9 @@ https://www.youtube.com/watch?v=AVy0hy4qSnQ
 github
 https://github.com/dev-marker/payments/blob/ep03/cmd/wallet/main.go
 
+Run on dev
+>make run-wallet
+
 Run on production env.
 >APP_ENV=production make run-wallet
 
@@ -20,11 +23,12 @@ curl command
 >git add .
 >git commit -m "feat(wallet): "
 
+>docker-compose up -d
+>docker compose ps --format "table {{.Service}} \t{{.State}}\t{{.Status}}"
+
 ***************************
 
 STEP:Build production-grade
->docker-compose up -d
->docker compose ps --format "table {{.Service}} \t{{.State}}\t{{.Status}}"
 
 Check services
 >docker compose exec postgres pg_isready -U payments
@@ -266,4 +270,37 @@ make test TESTFLAG='-v run Unbalanced'
 make run-wallet
 
 !WATCH NEXT 45 mins.
-In youtube is 2:50:41
+
+# EP05: The Wallet API
+youtube  2:55:18
+>make migrate-new name=wallets
+
+>make migrat-up
+>docker compose exec -T postgres psql -U payments -d wallet -c 'SELECT kind, name, currency, normal_balance FROM accounts ORDER BY 1,2'
+
+>modify query GetSystemAccount
+
+>make generate
+
+Modify some code on store.go, store_test.go
+>go vet ./...
+>go test -v ./internal/wallet/store_test.go
+
+Modify some code.
+>go vet ./...
+>make run-wallet
+
+Test 
+% W=$(curl -s localhost:8081/v1/wallets -d '{"owner_id":"a11ce000-0000-4000-8000-000000000000","currency":"USD"}' | jq -r .id)
+% curl -s localhost:8081/v1/wallets/$W | jq
+
+> docker compose exec -T postgres psql -U payments -d wallet -c 'SELECT name,currency, balance FROM account_balances '
+
+Create test file
+>make test
+>make test TESTFLAGS="-v -run TestDeposit"
+
+git status --short
+git diff -U2 internal/wallet/http.go
+git add .
+git commit -m "feat(wallet): add wallet API with CreateWallet handler"
