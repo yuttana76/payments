@@ -296,6 +296,8 @@ Test
 % W='a11ce000-0000-4000-8000-000000000000'
 % curl -s localhost:8081/v1/wallets/$W | jq
 % curl -s localhost:8081/v1/wallets/b707ba12-adab-4b35-bef5-fae92b9875cb | jq
+% curl -s localhost:8081/v1/wallets/b707ba12-adab-4b35-bef5-fae92b9875cb/entries | jq
+% curl -s localhost:8081/v1/wallets/b707ba12-adab-4b35-bef5-fae92b9875cb/deposits | jq
 
 > docker compose exec -T postgres psql -U payments -d wallet -c 'SELECT * FROM accounts where id '
 
@@ -305,4 +307,28 @@ Create test file
 git status --short
 git diff -U2 internal/wallet/http.go
 git add .
-git commit -m "feat(wallet): add wallet API with CreateWallet handler"
+git commit -m "EP05 The wallet API -feat(wallet): add wallet API with CreateWallet handler"
+
+# EP06 Money Movement
+Row locks, Deadlocks, Isolation level and retries jitered backoff, hundred of concerenct transfer.
+
+-Time of check != time of use (TOCTOU)
+
+>% make test PKGS=./internal/platform/httpx
+
+## Making the second transfter wait
+ Row lock
+modify queries/accounts.sql
+>make generate
+
+>make test PKGS=./internal/platform/postgres TESTFLAGS='-v'
+
+>make test PKGS=./internal/wallet TESTFLAGS='-run Transfer' 
+
+>make test PKGS=./internal/wallet TESTFLAGS='-v -run Endpoint'
+
+>make test TESTFLAGS=-race
+
+>make test PKGS=./internal/wallet TESTFLAGS='-race -v -run Concurrent -count=3'
+
+>make run-wallet

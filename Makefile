@@ -3,13 +3,16 @@ SERVICE ?= wallet
 DB_URL  ?= postgres://payments:payments@localhost:5432/$(SERVICE)?sslmode=disable
 MIGRATE := migrate -path db/$(SERVICE)/migrations -database "$(DB_URL)"
 
-.PHONY: migrate-up migrate-down migrate-version migrate-new
+.PHONY: migrate-up migrate-down migrate-down-all  migrate-version migrate-new
 
 migrate-up:
 	@$(MIGRATE) up
 
 migrate-down:
 	@$(MIGRATE) down 1
+
+migrate-down-all:
+	@$(MIGRATE) down -all
 
 migrate-version:
 	@$(MIGRATE) version
@@ -28,8 +31,11 @@ generate:
 WALLET_TEST_DATABASE_URL ?= postgres://payments:payments@localhost:5432/wallet?sslmode=disable
 export WALLET_TEST_DATABASE_URL
 
+# Run part of the suite with PKGS=./internal/wallet TESTFLAGS='-run Transfer'.
+PKGS ?= ./...
+
 test:
-	@go test -count=1 $(TESTFLAGS) ./...
+	@go test -count=1 $(TESTFLAGS) $(PKGS)
 
 .PHONY: run-wallet
 
